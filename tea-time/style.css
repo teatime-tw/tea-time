@@ -198,7 +198,7 @@ button.chip:hover{border-color:var(--ink)}
 .rc-t{font-weight:700}
 .rumor-card .hint{color:inherit;opacity:.75}
 .cred{font-size:13px;font-weight:700;white-space:nowrap}
-.cred.c1{opacity:.75} .cred.c2{color:var(--c4t)} .cred.c3{color:var(--c3t)}
+.cred.c1{opacity:.6} .cred.c2{opacity:.85} .cred.c3{color:var(--accent-t)}
 .detail.rumor-detail{background:var(--note);color:var(--note-ink);border:0;border-radius:4px 4px 22px 4px;box-shadow:0 12px 24px rgba(90,60,150,.18)}
 .detail.rumor-detail::before{display:none}
 .detail.rumor-detail .foot,.detail.rumor-detail .d-date{color:inherit}

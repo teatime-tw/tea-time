@@ -2,8 +2,8 @@
 (function(){
 const API=window.TT_API;
 const PALETTE=['--c1','--c2','--c3','--c4','--c5','--c6'];
+const CRED=['','還不確定','八九不離十','真人真事'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CRED=['','聽說而已','有點跡象','多方說法'];
 const ERR={
   nickname_taken:'這個懶人包裡已經有人叫這個名字了，換一個吧。',
   bad_nickname:'暱稱要 1 到 12 個字。',
@@ -140,7 +140,7 @@ async function showHome(){
       <span class="lvl ${p.my_role}">${permName[p.my_role]}・你叫 ${esc(p.my_nickname)}</span>
       <h3>${esc(p.title)}</h3>
       <div class="hint">${esc(p.summary||'')}</div>
-      <div class="meta"><span>${p.n_people} 位人物</span><span>${p.n_events} 個事件</span><span>${p.n_rumors} 則傳聞</span><span>${p.n_members} 人參與</span></div>
+      <div class="meta"><span>${p.n_people} 位人物</span><span>${p.n_events} 個事件</span><span>${p.n_rumors} 則小道消息</span><span>${p.n_members} 人參與</span></div>
     </button>`).join('')}</div>`
   :`<div class="empty">還沒有任何懶人包。可以自己開一包，或貼上朋友給你的連結加入。<br><span class="hint">換了手機或電腦？到原本裝置的「設定 → 在其他裝置使用」拿你的專屬連結。</span></div>`}`;
   app.querySelectorAll('.pack').forEach(b=>b.onclick=()=>go('#/p/'+b.dataset.id));
@@ -282,7 +282,7 @@ function paneTimeline(p,pane){
     <div class="legend">
       ${editors.map(u=>`<span><i class="dot" style="background:${col(u)}"></i>${esc(uname(u))}</span>`).join('')}
       <label class="toggle"><input type="checkbox" id="tgName" ${V.label==='name'?'checked':''}>標名字</label>
-      <label class="toggle"><input type="checkbox" id="tgR" ${V.showRumor?'checked':''}><i class="dot rumor-dot"></i>顯示傳聞</label>
+      <label class="toggle"><input type="checkbox" id="tgR" ${V.showRumor?'checked':''}><i class="dot rumor-dot"></i>顯示小道消息</label>
     </div>
   </div>
   <div class="tl-scroll">${items.length||ed?`<div class="tl" id="tl">
@@ -291,7 +291,7 @@ function paneTimeline(p,pane){
       const head=`<span class="yr">${newYear?k.slice(0,4):''}</span><span class="date${fuzzy(e.when)?' fuzzy':''}" ${fuzzy(e.when)?'title="大概的時間"':''}>${esc(whenShort(e.when))}</span>`;
       if(e.k==='m')return `<button class="node rumor ${dim?'dim':''}" type="button" data-e="${e.id}" aria-current="${V.sel===e.id}">
         ${head}<span class="stem"></span><span class="pin"></span>
-        <span class="ttl">${esc(e.title)}</span><span class="rtag">傳聞・${CRED[e.cred]}</span></button>`;
+        <span class="ttl">${esc(e.title)}</span><span class="rtag">小道消息・${CRED[e.cred]}</span></button>`;
       return `<button class="node ${dim?'dim':''}" type="button" data-e="${e.id}" aria-current="${V.sel===e.id}">
         ${head}<span class="stem"></span><span class="pin" style="background:${col(e.author)}"></span>
         <span class="ttl">${esc(e.title)}</span>
@@ -301,7 +301,7 @@ function paneTimeline(p,pane){
   </div>`:`<div class="tl-empty">還沒有任何事件。</div>`}</div>
   <div id="detail"></div>
   <section class="section">
-    <div class="row"><div><h3>小道消息</h3><div class="hint">還沒證實、或不在主線上的傳聞。有時間的會用紫色點一起放上時間線。</div></div>${ed?`<button class="btn sm" id="addRumor" type="button">＋ 貼一則傳聞</button>`:''}</div>
+    <div class="row"><div><h3>小道消息</h3><div class="hint">瑣碎的小事，有時間的會用紫色點一起放上時間線。</div></div>${ed?`<button class="btn sm" id="addRumor" type="button">＋ 貼一則小道消息</button>`:''}</div>
     ${p.rumors.length?`<div class="rumors">${p.rumors.map(m=>`<button class="rumor-card ${V.filter&&!m.roles.includes(V.filter)?'dim':''}" type="button" data-e="${m.id}" aria-current="${V.sel===m.id}">
       <span class="row" style="width:100%">${cred(m.cred)}<span class="hint">${esc(whenLong(m.when))}</span></span>
       <span class="rc-t">${esc(m.title)}</span>
@@ -341,15 +341,15 @@ function paneTimeline(p,pane){
       ${rm.body?`<div class="body">${esc(rm.body)}</div>`:''}
       ${peopleHtml(rm.roles)}${srcHtml(rm)}
       <div class="foot">
-        <span class="byline"><i class="dot" style="background:${col(rm.author)}"></i><b>${esc(uname(rm.author))}</b> 貼的傳聞，尚未證實</span>
-        ${ed?`<span class="row" style="gap:6px"><button class="btn sm primary" id="upR" type="button">升級成正式事件</button><button class="btn sm" id="edR" type="button">編輯</button><button class="btn sm ghost" id="delR" type="button">刪除</button></span>`:''}
+        <span class="byline"><i class="dot" style="background:${col(rm.author)}"></i><b>${esc(uname(rm.author))}</b> 貼的小道消息</span>
+        ${ed?`<span class="row" style="gap:6px"><button class="btn sm primary" id="upR" type="button">放上主線</button><button class="btn sm" id="edR" type="button">編輯</button><button class="btn sm ghost" id="delR" type="button">刪除</button></span>`:''}
       </div></article>`;
     bindPh(rm);
     const up=det.querySelector('#upR'); if(up)up.onclick=()=>eventModal(p,rm,true);
     const er=det.querySelector('#edR'); if(er)er.onclick=()=>rumorModal(p,rm);
-    const dr=det.querySelector('#delR'); if(dr)dr.onclick=()=>confirmModal('刪除這則傳聞？','「'+rm.title+'」會被移除。',async()=>{await API.delItem(rm);V.sel=null;await reload();toast('已刪除傳聞')});
+    const dr=det.querySelector('#delR'); if(dr)dr.onclick=()=>confirmModal('刪除這則小道消息？','「'+rm.title+'」會被移除。',async()=>{await API.delItem(rm);V.sel=null;await reload();toast('已刪除小道消息')});
   }else if(items.length){
-    det.innerHTML=`<p class="hint" style="margin-top:14px">點時間線上的點，看事件內容。實心點是事件，顏色代表誰新增的；紫色點是傳聞；日期下有虛線的是大概時間。</p>`;
+    det.innerHTML=`<p class="hint" style="margin-top:14px">點時間線上的點，看事件內容。實心點是事件，顏色代表誰新增的；紫色點是小道消息；日期下有虛線的是大概時間。</p>`;
   }
 }
 
@@ -489,7 +489,7 @@ async function keyModal(p){
   <div class="actions"><button class="btn" type="button" data-copy="${esc(link)}">複製</button><button class="btn primary" type="button" data-close>完成</button></div></div>`,m=>bindCopy(m));
 }
 function deletePackModal(p){
-  modal(`<h2>刪除整個懶人包？</h2><p class="lead">「${esc(p.title)}」的人物、事件、傳聞、照片和留言會全部刪除，所有人都看不到，而且找不回來。</p>
+  modal(`<h2>刪除整個懶人包？</h2><p class="lead">「${esc(p.title)}」的人物、事件、小道消息、照片和留言會全部刪除，所有人都看不到，而且找不回來。</p>
   <form class="form" id="f"><div class="field"><label for="dc">請輸入懶人包名稱確認</label><input id="dc" autocomplete="off"></div>${errBox}
   <div class="actions"><button class="btn ghost" type="button" data-close>取消</button><button class="btn primary" type="submit">永久刪除</button></div></form>`,m=>{
     m.querySelector('#f').onsubmit=ev=>{ev.preventDefault();if(m.querySelector('#dc').value.trim()!==p.title)return fail(m,'名稱不一樣，請照著輸入。');
@@ -605,10 +605,10 @@ function relModal(p,l){
 
 const rolePick=(p,sel)=>p.roles.length?`<div class="pick">${p.roles.map(r=>`<label><input type="checkbox" class="rp" value="${r.id}" ${sel&&sel.includes(r.id)?'checked':''}><span class="chip">${av(r,1)}${esc(r.name)}</span></label>`).join('')}</div>`:`<span class="hint">還沒有人物，可以先到「人物關係」新增。</span>`;
 
-// e：要編輯的事件；或 upgrade=true 時 e 是要升級的傳聞
+// e：要編輯的事件；或 upgrade=true 時 e 是要放上主線的小道消息
 function eventModal(p,e,upgrade){
   const D=e||null;
-  modal(`<h2>${upgrade?'升級成正式事件':e?'編輯事件':'新增事件'}</h2><p class="lead">${upgrade?'確認內容和時間後，這則傳聞會變成時間線上的正式事件。':`事件會依時間排到時間線上，並用你的暱稱「${esc(uname(p.me))}」和顏色標示。`}</p>
+  modal(`<h2>${upgrade?'放上主線，變成大事件':e?'編輯事件':'新增事件'}</h2><p class="lead">${upgrade?'確認內容和時間後，這則小道消息會變成時間線上的大事件。':`事件會依時間排到時間線上，並用你的暱稱「${esc(uname(p.me))}」和顏色標示。`}</p>
   <form class="form" id="f">
     ${whenField(D&&D.when.type!=='none'?D.when:null,false)}
     <div class="field"><label for="e-t">標題</label><input id="e-t" required maxlength="40" value="${esc(D?.title)}" placeholder="一句話說發生什麼事"></div>
@@ -616,7 +616,7 @@ function eventModal(p,e,upgrade){
     <div class="field"><span class="lbl">相關人物</span>${rolePick(p,D?.roles)}</div>
     ${photoField()}
     ${errBox}
-    <div class="actions"><button class="btn ghost" type="button" data-close>取消</button><button class="btn primary" type="submit">${upgrade?'升級':e?'儲存修改':'放上時間線'}</button></div>
+    <div class="actions"><button class="btn ghost" type="button" data-close>取消</button><button class="btn primary" type="submit">${upgrade?'放上主線':e?'儲存修改':'放上時間線'}</button></div>
   </form>`,m=>{
     bindWhen(m);const photos=bindPhotos(m,D?D.photos:[]);
     m.querySelector('#f').onsubmit=ev=>{ev.preventDefault();
@@ -627,7 +627,7 @@ function eventModal(p,e,upgrade){
           roles:[...m.querySelectorAll('.rp:checked')].map(i=>i.value),photos:ph.paths};
         const row=await API.saveItem(p.id,e&&e.id,v);
         API.removePhotos(ph.removed).catch(()=>{});
-        V.sel=row.id;V.tab='timeline';close();await reload();toast(upgrade?'已升級成正式事件':e?'已儲存修改':'已放上時間線');
+        V.sel=row.id;V.tab='timeline';close();await reload();toast(upgrade?'已放上主線':e?'已儲存修改':'已放上時間線');
         setTimeout(()=>{const n=document.querySelector('.node[aria-current="true"]');if(n)n.scrollIntoView({inline:'center',block:'nearest'})},30);
       }catch(er){fail(m,errText(er))}});};
   });
@@ -635,12 +635,12 @@ function eventModal(p,e,upgrade){
 
 function rumorModal(p,m0){
   const c=m0?.cred||1;
-  modal(`<h2>${m0?'編輯傳聞':'貼一則傳聞'}</h2><p class="lead">還沒證實的消息先貼這裡，會用紫色便利貼顯示。等有證據了，可以一鍵升級成正式事件。</p>
+  modal(`<h2>${m0?'編輯小道消息':'貼一則小道消息'}</h2><p class="lead">真實但比較瑣碎、不算大事件的小事貼這裡，會用紫色便利貼顯示。之後覺得重要，可以一鍵放上主線。</p>
   <form class="form" id="f">
-    <div class="field"><label for="m-t">聽說了什麼</label><input id="m-t" required maxlength="50" value="${esc(m0?.title)}" placeholder="例如：聽說他們其實早就分居了"></div>
-    <div class="field"><label for="m-b">補充（選填）</label><textarea id="m-b" style="min-height:70px" placeholder="從哪裡聽來的、有什麼跡象">${esc(m0?.body)}</textarea></div>
+    <div class="field"><label for="m-t">發生了什麼小事</label><input id="m-t" required maxlength="50" value="${esc(m0?.title)}" placeholder="例如：他在限動換了新頭貼"></div>
+    <div class="field"><label for="m-b">補充（選填）</label><textarea id="m-b" style="min-height:70px" placeholder="細節、在哪裡看到的">${esc(m0?.body)}</textarea></div>
     ${whenField(m0?.when||{type:'none'},true)}
-    <div class="field"><span class="lbl">可信度</span><div class="pick">${[1,2,3].map(n=>`<label><input type="radio" name="cred" value="${n}" ${n===c?'checked':''}><span class="chip" style="padding-left:10px">${'●'.repeat(n)}${'○'.repeat(3-n)} ${CRED[n]}</span></label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">可信度</span><div class="pick">${[1,2,3].map(n=>`<label><input type="radio" name="cred" value="${n}" ${n===c?'checked':''}><span class="chip" style="padding-left:10px">${'●'.repeat(n)}${'○'.repeat(3-n)} ${CRED[n]}</span></label>`).join('')}</div><span class="hint">三顆全滿＝真人真事。</span></div>
     <div class="field"><span class="lbl">跟誰有關</span>${rolePick(p,m0?.roles)}</div>
     ${photoField()}
     ${errBox}
@@ -655,7 +655,7 @@ function rumorModal(p,m0){
           cred:+m.querySelector('input[name=cred]:checked').value,roles:[...m.querySelectorAll('.rp:checked')].map(i=>i.value),photos:ph.paths};
         const row=await API.saveItem(p.id,m0&&m0.id,v);
         API.removePhotos(ph.removed).catch(()=>{});
-        V.sel=row.id;close();await reload();toast(m0?'已儲存傳聞':'已貼上傳聞');
+        V.sel=row.id;close();await reload();toast(m0?'已儲存':'已貼上小道消息');
       }catch(er){fail(m,errText(er))}});};
   });
 }
@@ -668,7 +668,7 @@ async function shareModal(p){
   let L;try{L=await API.links(p.id);}catch(e){return toast(errText(e));}
   const box=lv=>{const isE=lv==='edit';const link=linkFor(isE?L.edit_token:L.view_token);
     return `<div class="share-card">
-      <div><h3>${isE?'可以一起編輯':'只能看'}</h3><div class="hint">${isE?'可以新增人物、事件、傳聞，也能在留言板發言':'看得到時間線、人物和留言，但不能改'}</div></div>
+      <div><h3>${isE?'可以一起編輯':'只能看'}</h3><div class="hint">${isE?'可以新增人物、事件、小道消息，也能在留言板發言':'看得到時間線、人物和留言，但不能改'}</div></div>
       <div class="share-box"><div class="k">私人連結<button class="btn sm" type="button" data-copy="${esc(link)}">複製</button></div><div class="code">${esc(link)}</div><div class="hint">朋友點開、輸入暱稱就加入了。</div></div>
       <div><button class="btn sm ghost" type="button" data-regen="${lv}" style="padding-left:0">換一條新的（舊連結會失效）</button></div>
     </div>`};
