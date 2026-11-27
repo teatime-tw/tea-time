@@ -106,6 +106,7 @@ applyPrefs();
 function route(){
   const h=location.hash.replace(/^#\/?/,'');
   const [k,arg]=h.split('/');
+  if(k==='m'&&arg)return migrate(arg,h.split('/').slice(2).join('/'));
   if(k==='j'&&arg)return showJoin(arg);
   if(k==='p'&&arg)return openPack(arg);
   return showHome();
@@ -198,6 +199,16 @@ async function showJoin(token){
     await busy(f.querySelector('[type=submit]'),async()=>{
       try{await API.join(token,nm,color.slice(2));toast('歡迎，'+nm);enter();}catch(e){fail(app,errText(e));}
     });};
+}
+
+/* ---------- 從舊網址搬家：帶著個人鑰匙過來 ---------- */
+async function migrate(keys,next){
+  history.replaceState(null,'','#/');
+  loading('搬家中，馬上好…');
+  for(const k of keys.split('.').filter(x=>/^k[0-9a-f]{40,}$/.test(x))){try{await API.join(k,null,null);}catch(e){}}
+  PACKS=null;
+  if(next)location.hash='#/'+next;else showHome();
+  toast('已經搬到新網址，之後請用這個網址');
 }
 
 /* ---------- 懶人包 ---------- */
